@@ -1,0 +1,30 @@
+# GitHub Actions Self-Hosted Runner
+#
+# Usage:
+#   1. Create .env file with your GITHUB_TOKEN and GITHUB_REPOSITORY
+#   2. docker-compose up -d
+#
+# Or run directly:
+#   GITHUB_TOKEN=your-token GITHUB_REPOSITORY=owner/repo docker-compose up -d
+#
+
+services:
+  runner:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: github-actions-runner
+    restart: unless-stopped
+    environment:
+      - GITHUB_TOKEN=${GITHUB_TOKEN}
+      - GITHUB_REPOSITORY=${GITHUB_REPOSITORY}
+      - RUNNER_NAME=${RUNNER_NAME:-docker-runner}
+      - RUNNER_LABELS=${RUNNER_LABELS:-self-hosted,Linux,docker}
+    volumes:
+      # Mount Docker socket for docker-in-docker builds
+      - /var/run/docker.sock:/var/run/docker.sock
+      # Persist runner work directory
+      - runner-data:/home/runner/_work
+
+volumes:
+  runner-data:
